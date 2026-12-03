@@ -1,0 +1,2 @@
+Max_tiempo=100
+Num_individuos=10

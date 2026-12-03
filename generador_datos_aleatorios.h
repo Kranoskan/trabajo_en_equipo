@@ -1,0 +1,20 @@
+#ifndef GENERADOR_DATOS_ALEATORIOS_H
+#define GENERADOR_DATOS_ALEATORIOS_H
+
+#include "individuo.h"
+
+#include <list>
+#include <random>
+
+class generador_datos_aleatorios {
+public:
+    generador_datos_aleatorios(int maxTiempo, int numIndividuos);
+    std::list<individuo> getPoblacion();
+
+private:
+    int Max_tiempo;
+    int Num_individuos;
+    std::mt19937 motor;
+};
+
+#endif
