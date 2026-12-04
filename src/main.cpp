@@ -23,7 +23,7 @@ int main() {
         ejecutor_algoritmos ejecutor(individuos, parametros);
         const std::vector<resultado_ejecucion> resultados =
             ejecutor.ejecutar();
-        guardar(resultados, "resultados.csv");
+        guardar(resultados, parametros.rutaGuardar);
         // impresor_individuos::listar(poblacion);
     } catch (const std::exception& error) {
         std::cerr << "Error: " << error.what() << '\n';

@@ -1,0 +1,7 @@
+metodo,tiempo_total_ms,matriz_resultado
+Greedy,0,""
+Bus_local,0,""
+SA,0,""
+Tabu,0,""
+GA,126.307,"[];[3];[4];[];[0];[];[];[2];[];[1]"
+ACO,0,""

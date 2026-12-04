@@ -19,6 +19,7 @@ struct configuracion {
     int numIndividuos;
     int numTareas;
     double maxTransicion;
+    std::string rutaGuardar;
     std::map<std::string, std::vector<double> > parametrosHeuristicos;
     std::vector<tipo_algoritmo> listaAlgoritmos;
 };

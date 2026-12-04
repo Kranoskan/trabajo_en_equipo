@@ -39,6 +39,8 @@ configuracion lector::leerParametros(const std::string& ruta) const {
     }
 
     std::map<std::string, double> parametros;
+    std::string rutaGuardar;
+    bool rutaGuardarLeida = false;
     const std::set<std::string> nombresHeuristicos = {
         "Greedy", "Bus_local", "SA", "Tabu", "GA", "ACO"};
     const std::map<std::string, tipo_algoritmo> algoritmos = {
@@ -75,6 +77,21 @@ configuracion lector::leerParametros(const std::string& ruta) const {
 
         const std::string clave = recortar(linea.substr(0, separador));
         const std::string valor = recortar(linea.substr(separador + 1));
+        if (clave == "Ruta_guardar") {
+            if (rutaGuardarLeida) {
+                throw std::runtime_error(
+                    "Parametro duplicado en la linea " +
+                    std::to_string(numeroLinea) + ": " + clave);
+            }
+            if (valor.empty()) {
+                throw std::runtime_error(
+                    "Ruta_guardar no puede estar vacia en la linea " +
+                    std::to_string(numeroLinea));
+            }
+            rutaGuardar = valor;
+            rutaGuardarLeida = true;
+            continue;
+        }
         if (clave == "Lista_algoritmos") {
             if (listaAlgoritmosLeida) {
                 throw std::runtime_error(
@@ -214,6 +231,9 @@ configuracion lector::leerParametros(const std::string& ruta) const {
     if (!listaAlgoritmosLeida) {
         throw std::runtime_error("Falta Lista_algoritmos en " + ruta);
     }
+    if (!rutaGuardarLeida) {
+        throw std::runtime_error("Falta Ruta_guardar en " + ruta);
+    }
     const double maximoEntero = std::numeric_limits<int>::max();
     if (maxTiempo->second <= 0 || numIndividuos->second <= 0 ||
         numTareas->second <= 0 || maxTransicion->second < 0 ||
@@ -233,6 +253,7 @@ configuracion lector::leerParametros(const std::string& ruta) const {
     resultado.numIndividuos = static_cast<int>(numIndividuos->second);
     resultado.numTareas = static_cast<int>(numTareas->second);
     resultado.maxTransicion = maxTransicion->second;
+    resultado.rutaGuardar = rutaGuardar;
     resultado.parametrosHeuristicos.swap(nuevosParametrosHeuristicos);
     resultado.listaAlgoritmos.swap(nuevosAlgoritmos);
     return resultado;
