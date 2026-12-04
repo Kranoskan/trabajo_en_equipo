@@ -1,7 +1,8 @@
 #ifndef ALGORITMO_GENETICO_H
 #define ALGORITMO_GENETICO_H
 
-#include "modelo/individuo.h"
+#include "algoritmos/evaluacion.h"
+#include "modelo/trabajador.h"
 #include "modelo/solucion.h"
 
 #include <vector>

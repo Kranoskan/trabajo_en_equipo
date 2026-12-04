@@ -1,5 +1,6 @@
+#include "algoritmos/ejecutor_algoritmos.h"
 #include "datos/generador_datos_aleatorios.h"
-#include "infraestructura/ejecutor_algoritmos.h"
+#include "infraestructura/guardar.h"
 #include "infraestructura/lector.h"
 #include <exception>
 #include <iostream>
@@ -19,8 +20,11 @@ int main() {
         const std::vector<trabajador> individuos(poblacion.begin(),
                                                  poblacion.end());
 
-        ejecutor_algoritmos ejecutor(individuos);
-        ejecutor.ejecutar(parametros);
+        ejecutor_algoritmos ejecutor(individuos, parametros);
+        const std::vector<resultado_ejecucion> resultados =
+            ejecutor.ejecutar();
+        guardar(resultados, "resultados.csv");
+        // impresor_individuos::listar(poblacion);
     } catch (const std::exception& error) {
         std::cerr << "Error: " << error.what() << '\n';
         return 1;

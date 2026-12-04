@@ -1,5 +1,5 @@
-#ifndef INDIVIDUO_H
-#define INDIVIDUO_H
+#ifndef TRABAJADOR_H
+#define TRABAJADOR_H
 
 #include <vector>
 

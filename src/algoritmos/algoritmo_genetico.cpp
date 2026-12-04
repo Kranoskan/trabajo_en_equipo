@@ -11,6 +11,11 @@
 
 namespace {
 
+template <typename T>
+T limitar(T valor, T minimo, T maximo) {
+    return std::min(std::max(valor, minimo), maximo);
+}
+
 struct Cromosoma {
     std::vector<int> permutacion;
     solucion decodificada;
@@ -23,15 +28,13 @@ double obtenerTransicion(const trabajador& tr, int tareaAnterior, int tareaActua
         tareaAnterior >= numTareas || tareaActual >= numTareas) {
         return 0.0;
     }
-    const std::size_t idxLineal =
-        static_cast<std::size_t>(tareaAnterior) *
-            static_cast<std::size_t>(numTareas) +
-        static_cast<std::size_t>(tareaActual);
-    if (idxLineal < tr.tiempo_transicion.size()) {
-        return tr.tiempo_transicion[idxLineal];
-    }
-    if (static_cast<std::size_t>(tareaActual) < tr.tiempo_transicion.size()) {
-        return tr.tiempo_transicion[static_cast<std::size_t>(tareaActual)];
+    const std::size_t anterior = static_cast<std::size_t>(tareaAnterior);
+    const std::size_t actual = static_cast<std::size_t>(tareaActual);
+    if (anterior < tr.tiempo_transicion.size()) {
+        const std::vector<double>& fila = tr.tiempo_transicion[anterior];
+        if (actual < fila.size()) {
+            return fila[actual];
+        }
     }
     return 0.0;
 }
@@ -221,14 +224,14 @@ void algoritmo_genetico::run() {
             : 100;
     const double probCruce =
         (parametros.size() > 2)
-            ? std::clamp(parametros[2], 0.0, 1.0)
+            ? limitar(parametros[2], 0.0, 1.0)
             : 0.85;
 
     double probMutacion = 0.15;
     if (parametros.size() > 3) {
         probMutacion =
             (parametros[3] > 1.0) ? (parametros[3] / 100.0) : parametros[3];
-        probMutacion = std::clamp(probMutacion, 0.0, 1.0);
+        probMutacion = limitar(probMutacion, 0.0, 1.0);
     }
 
     int numElite = 1;
@@ -242,12 +245,12 @@ void algoritmo_genetico::run() {
             numElite = 0;
         }
     }
-    numElite = std::clamp(numElite, 0, std::max(0, tamPoblacion - 1));
+    numElite = limitar(numElite, 0, std::max(0, tamPoblacion - 1));
 
     const int tamTorneo =
         (parametros.size() > 5 && parametros[5] >= 2.0)
-            ? std::clamp(static_cast<int>(std::llround(parametros[5])), 2,
-                         tamPoblacion)
+            ? limitar(static_cast<int>(std::llround(parametros[5])), 2,
+                      tamPoblacion)
             : std::min(3, tamPoblacion);
 
     std::mt19937 rng(std::random_device{}());
