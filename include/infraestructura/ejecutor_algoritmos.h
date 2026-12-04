@@ -1,8 +1,8 @@
 #ifndef EJECUTOR_ALGORITMOS_H
 #define EJECUTOR_ALGORITMOS_H
 
-#include "configuracion/configuracion.h"
-#include "modelo/individuo.h"
+#include "../configuracion/configuracion.h"
+#include "../modelo/trabajador.h"
 
 #include <vector>
 
