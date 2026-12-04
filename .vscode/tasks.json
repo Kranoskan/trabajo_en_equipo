@@ -12,6 +12,7 @@
                 "${workspaceFolder}\\include",
                 "${workspaceFolder}\\src\\main.cpp",
                 "${workspaceFolder}\\src\\infraestructura\\lector.cpp",
+                "${workspaceFolder}\\src\\infraestructura\\ejecutor_algoritmos.cpp",
                 "${workspaceFolder}\\src\\datos\\generador_datos_aleatorios.cpp",
                 "${workspaceFolder}\\src\\algoritmos\\greedy.cpp",
                 "${workspaceFolder}\\src\\algoritmos\\busqueda_local.cpp",
