@@ -12,6 +12,7 @@
                 "${workspaceFolder}\\include",
                 "${workspaceFolder}\\src\\main.cpp",
                 "${workspaceFolder}\\src\\infraestructura\\lector.cpp",
+                "${workspaceFolder}\\src\\infraestructura\\guardar.cpp",
                 "${workspaceFolder}\\src\\datos\\generador_datos_aleatorios.cpp",
                 "${workspaceFolder}\\src\\algoritmos\\greedy.cpp",
                 "${workspaceFolder}\\src\\algoritmos\\busqueda_local.cpp",
@@ -19,7 +20,6 @@
                 "${workspaceFolder}\\src\\algoritmos\\busqueda_tabu.cpp",
                 "${workspaceFolder}\\src\\algoritmos\\algoritmo_genetico.cpp",
                 "${workspaceFolder}\\src\\algoritmos\\colonia_hormigas.cpp",
-                "${workspaceFolder}\\src\\presentacion\\impresor_individuos.cpp",
                 "-o",
                 "${workspaceFolder}\\programa.exe"
             ],
