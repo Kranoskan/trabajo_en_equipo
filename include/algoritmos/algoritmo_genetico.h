@@ -11,13 +11,14 @@ class algoritmo_genetico {
 public:
     algoritmo_genetico(const std::vector<trabajador>& individuos,
                        const std::vector<double>& parametros);
+
     void run();
     solucion getResultado() const;
 
 private:
     std::vector<trabajador> individuos;
     std::vector<double> parametros;
-    evaluacion evaluador;
+    solucion mejorSolucion;
 };
 
 #endif
