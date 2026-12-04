@@ -6,8 +6,6 @@
 #include "algoritmos/recocido_simulado.h"
 #include "datos/generador_datos_aleatorios.h"
 #include "infraestructura/lector.h"
-#include "presentacion/impresor_individuos.h"
-
 #include <exception>
 #include <iostream>
 #include <list>
