@@ -8,3 +8,4 @@ SA=1,1,3.2
 Tabu=2
 GA=1,2,3.4
 ACO=1,2
+Lista_algoritmos= SA,ACO

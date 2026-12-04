@@ -8,6 +8,30 @@
 #include <set>
 #include <stdexcept>
 
+namespace {
+tipo_algoritmo convertirAlgoritmo(const std::string& nombre) {
+    if (nombre == "Greedy") {
+        return tipo_algoritmo::greedy;
+    }
+    if (nombre == "Bus_local") {
+        return tipo_algoritmo::busqueda_local;
+    }
+    if (nombre == "SA") {
+        return tipo_algoritmo::recocido_simulado;
+    }
+    if (nombre == "Tabu") {
+        return tipo_algoritmo::busqueda_tabu;
+    }
+    if (nombre == "GA") {
+        return tipo_algoritmo::algoritmo_genetico;
+    }
+    if (nombre == "ACO") {
+        return tipo_algoritmo::colonia_hormigas;
+    }
+    throw std::invalid_argument("Algoritmo desconocido: " + nombre);
+}
+}
+
 configuracion lector::leerParametros(const std::string& ruta) const {
     std::ifstream archivo(ruta.c_str());
     if (!archivo) {
@@ -18,6 +42,8 @@ configuracion lector::leerParametros(const std::string& ruta) const {
     const std::set<std::string> nombresHeuristicos = {
         "Greedy", "Bus_local", "SA", "Tabu", "GA", "ACO"};
     std::map<std::string, std::vector<double> > nuevosParametrosHeuristicos;
+    std::vector<tipo_algoritmo> nuevosAlgoritmos;
+    bool listaAlgoritmosLeida = false;
     std::string linea;
     int numeroLinea = 0;
 
@@ -42,6 +68,46 @@ configuracion lector::leerParametros(const std::string& ruta) const {
 
         const std::string clave = recortar(linea.substr(0, separador));
         const std::string valor = recortar(linea.substr(separador + 1));
+        if (clave == "Lista_algoritmos") {
+            if (listaAlgoritmosLeida) {
+                throw std::runtime_error(
+                    "Parametro duplicado en la linea " +
+                    std::to_string(numeroLinea) + ": " + clave);
+            }
+            if (valor.empty()) {
+                throw std::runtime_error(
+                    "La lista de algoritmos no puede estar vacia en la linea " +
+                    std::to_string(numeroLinea));
+            }
+            std::string::size_type inicio = 0;
+            while (inicio <= valor.size()) {
+                const std::string::size_type separadorLista =
+                    valor.find(',', inicio);
+                const std::string algoritmo = recortar(valor.substr(
+                    inicio, separadorLista == std::string::npos
+                                ? std::string::npos
+                                : separadorLista - inicio));
+                if (algoritmo.empty()) {
+                    throw std::runtime_error(
+                        "Lista de algoritmos no valida en la linea " +
+                        std::to_string(numeroLinea));
+                }
+                try {
+                    nuevosAlgoritmos.push_back(
+                        convertirAlgoritmo(algoritmo));
+                } catch (const std::invalid_argument&) {
+                    throw std::runtime_error(
+                        "Algoritmo no valido en la linea " +
+                        std::to_string(numeroLinea) + ": " + algoritmo);
+                }
+                if (separadorLista == std::string::npos) {
+                    break;
+                }
+                inicio = separadorLista + 1;
+            }
+            listaAlgoritmosLeida = true;
+            continue;
+        }
         if (clave != "Max_tiempo" && clave != "Num_individuos" &&
             clave != "Num_tareas" && clave != "Max_transicion" &&
             nombresHeuristicos.find(clave) == nombresHeuristicos.end()) {
@@ -137,6 +203,9 @@ configuracion lector::leerParametros(const std::string& ruta) const {
         throw std::runtime_error(
             "Faltan parametros de los metodos heuristicos en " + ruta);
     }
+    if (!listaAlgoritmosLeida) {
+        throw std::runtime_error("Falta Lista_algoritmos en " + ruta);
+    }
     const double maximoEntero = std::numeric_limits<int>::max();
     if (maxTiempo->second <= 0 || numIndividuos->second <= 0 ||
         numTareas->second <= 0 || maxTransicion->second < 0 ||
@@ -157,6 +226,7 @@ configuracion lector::leerParametros(const std::string& ruta) const {
     resultado.numTareas = static_cast<int>(numTareas->second);
     resultado.maxTransicion = maxTransicion->second;
     resultado.parametrosHeuristicos.swap(nuevosParametrosHeuristicos);
+    resultado.listaAlgoritmos.swap(nuevosAlgoritmos);
     return resultado;
 }
 

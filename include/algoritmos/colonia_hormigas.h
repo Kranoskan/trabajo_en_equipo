@@ -2,7 +2,7 @@
 #define COLONIA_HORMIGAS_H
 
 #include "algoritmos/evaluacion.h"
-#include "modelo/individuo.h"
+#include "modelo/trabajador.h"
 #include "modelo/solucion.h"
 
 #include <vector>
