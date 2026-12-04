@@ -1,21 +1,23 @@
-#include "lector.h"
+#include "infraestructura/lector.h"
 
 #include <cctype>
 #include <cmath>
 #include <fstream>
 #include <limits>
 #include <map>
+#include <set>
 #include <stdexcept>
 
-void lector::leerParametros(const std::string& ruta, int& Max_tiempo,
-                            int& Num_individuos, int& Num_tareas,
-                            double& Max_transicion) const {
+configuracion lector::leerParametros(const std::string& ruta) const {
     std::ifstream archivo(ruta.c_str());
     if (!archivo) {
         throw std::runtime_error("No se pudo abrir el fichero: " + ruta);
     }
 
     std::map<std::string, double> parametros;
+    const std::set<std::string> nombresHeuristicos = {
+        "Greedy", "Bus_local", "SA", "Tabu", "GA", "ACO"};
+    std::map<std::string, std::vector<double> > nuevosParametrosHeuristicos;
     std::string linea;
     int numeroLinea = 0;
 
@@ -41,10 +43,59 @@ void lector::leerParametros(const std::string& ruta, int& Max_tiempo,
         const std::string clave = recortar(linea.substr(0, separador));
         const std::string valor = recortar(linea.substr(separador + 1));
         if (clave != "Max_tiempo" && clave != "Num_individuos" &&
-            clave != "Num_tareas" && clave != "Max_transicion") {
+            clave != "Num_tareas" && clave != "Max_transicion" &&
+            nombresHeuristicos.find(clave) == nombresHeuristicos.end()) {
             throw std::runtime_error("Parametro desconocido en la linea " +
                                      std::to_string(numeroLinea) + ": " +
                                      clave);
+        }
+        if (nombresHeuristicos.find(clave) != nombresHeuristicos.end()) {
+            if (nuevosParametrosHeuristicos.find(clave) !=
+                nuevosParametrosHeuristicos.end()) {
+                throw std::runtime_error(
+                    "Parametro duplicado en la linea " +
+                    std::to_string(numeroLinea) + ": " + clave);
+            }
+
+            std::vector<double> valores;
+            std::string::size_type inicio = 0;
+            while (inicio <= valor.size()) {
+                const std::string::size_type separadorLista =
+                    valor.find(',', inicio);
+                const std::string elemento = recortar(valor.substr(
+                    inicio, separadorLista == std::string::npos
+                                ? std::string::npos
+                                : separadorLista - inicio));
+                if (elemento.empty()) {
+                    throw std::runtime_error(
+                        "Lista de parametros no valida en la linea " +
+                        std::to_string(numeroLinea));
+                }
+
+                std::size_t caracteresLeidos = 0;
+                double numero;
+                try {
+                    numero = std::stod(elemento, &caracteresLeidos);
+                } catch (const std::exception&) {
+                    throw std::runtime_error(
+                        "Valor numerico no valido en la linea " +
+                        std::to_string(numeroLinea));
+                }
+                if (caracteresLeidos != elemento.size() ||
+                    !std::isfinite(numero)) {
+                    throw std::runtime_error(
+                        "Valor numerico no valido en la linea " +
+                        std::to_string(numeroLinea));
+                }
+                valores.push_back(numero);
+
+                if (separadorLista == std::string::npos) {
+                    break;
+                }
+                inicio = separadorLista + 1;
+            }
+            nuevosParametrosHeuristicos[clave] = valores;
+            continue;
         }
         if (parametros.find(clave) != parametros.end()) {
             throw std::runtime_error("Parametro duplicado en la linea " +
@@ -82,6 +133,10 @@ void lector::leerParametros(const std::string& ruta, int& Max_tiempo,
             "Faltan Max_tiempo, Num_individuos, Num_tareas o Max_transicion en " +
             ruta);
     }
+    if (nuevosParametrosHeuristicos.size() != nombresHeuristicos.size()) {
+        throw std::runtime_error(
+            "Faltan parametros de los metodos heuristicos en " + ruta);
+    }
     const double maximoEntero = std::numeric_limits<int>::max();
     if (maxTiempo->second <= 0 || numIndividuos->second <= 0 ||
         numTareas->second <= 0 || maxTransicion->second < 0 ||
@@ -96,10 +151,13 @@ void lector::leerParametros(const std::string& ruta, int& Max_tiempo,
             "no puede ser negativo");
     }
 
-    Max_tiempo = static_cast<int>(maxTiempo->second);
-    Num_individuos = static_cast<int>(numIndividuos->second);
-    Num_tareas = static_cast<int>(numTareas->second);
-    Max_transicion = maxTransicion->second;
+    configuracion resultado;
+    resultado.maxTiempo = static_cast<int>(maxTiempo->second);
+    resultado.numIndividuos = static_cast<int>(numIndividuos->second);
+    resultado.numTareas = static_cast<int>(numTareas->second);
+    resultado.maxTransicion = maxTransicion->second;
+    resultado.parametrosHeuristicos.swap(nuevosParametrosHeuristicos);
+    return resultado;
 }
 
 std::string lector::recortar(const std::string& texto) {

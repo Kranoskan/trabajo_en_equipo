@@ -1,7 +1,7 @@
 #ifndef GENERADOR_DATOS_ALEATORIOS_H
 #define GENERADOR_DATOS_ALEATORIOS_H
 
-#include "individuo.h"
+#include "modelo/individuo.h"
 
 #include <list>
 #include <random>

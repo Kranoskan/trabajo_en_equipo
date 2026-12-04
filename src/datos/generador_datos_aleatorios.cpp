@@ -1,4 +1,4 @@
-#include "generador_datos_aleatorios.h"
+#include "datos/generador_datos_aleatorios.h"
 
 #include <cmath>
 #include <stdexcept>
