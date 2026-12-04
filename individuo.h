@@ -1,9 +1,12 @@
 #ifndef INDIVIDUO_H
 #define INDIVIDUO_H
 
-struct individuo {
+#include <vector>
+
+struct trabajador {
     int ID;
-    int tiempo;
+    std::vector<int> tiempo_tarea;
+    std::vector<std::vector<double> > tiempo_transicion;
 };
 
 #endif

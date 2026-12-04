@@ -1,2 +1,4 @@
 Max_tiempo=100
 Num_individuos=10
+Num_tareas=5
+Max_transicion=2.5

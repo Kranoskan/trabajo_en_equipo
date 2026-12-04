@@ -1,26 +1,48 @@
 #include "generador_datos_aleatorios.h"
 
+#include <cmath>
 #include <stdexcept>
 
 generador_datos_aleatorios::generador_datos_aleatorios(int maxTiempo,
-                                                       int numIndividuos)
+                                                       int numIndividuos,
+                                                       int numTareas,
+                                                       double maxTransicion)
     : Max_tiempo(maxTiempo),
       Num_individuos(numIndividuos),
+      Num_tareas(numTareas),
+      Max_transicion(maxTransicion),
       motor(std::random_device()()) {
-    if (Max_tiempo <= 0 || Num_individuos <= 0) {
+    if (Max_tiempo <= 0 || Num_individuos <= 0 || Num_tareas <= 0 ||
+        !std::isfinite(Max_transicion) || Max_transicion < 0) {
         throw std::invalid_argument(
-            "Max_tiempo y Num_individuos deben ser mayores que cero");
+            "Parametros invalidos: los enteros deben ser positivos y "
+            "Max_transicion no puede ser negativo");
     }
 }
 
-std::list<individuo> generador_datos_aleatorios::getPoblacion() {
-    std::list<individuo> poblacion;
+std::list<trabajador> generador_datos_aleatorios::getPoblacion() {
+    std::list<trabajador> poblacion;
     std::uniform_int_distribution<int> distribucion(1, Max_tiempo);
+    std::uniform_real_distribution<double> distribucionTransicion(
+        0.0, Max_transicion);
 
     for (int indice = 0; indice < Num_individuos; ++indice) {
-        individuo nuevo;
+        trabajador nuevo;
         nuevo.ID = indice + 1;
-        nuevo.tiempo = distribucion(motor);
+        nuevo.tiempo_tarea.reserve(Num_tareas);
+        nuevo.tiempo_transicion.reserve(Num_tareas);
+        for (int tarea = 0; tarea < Num_tareas; ++tarea) {
+            nuevo.tiempo_tarea.push_back(distribucion(motor));
+            nuevo.tiempo_transicion.push_back(std::vector<double>());
+            std::vector<double>& fila = nuevo.tiempo_transicion.back();
+            fila.reserve(Num_tareas);
+            for (int siguienteTarea = 0; siguienteTarea < Num_tareas;
+                 ++siguienteTarea) {
+                fila.push_back(Max_transicion == 0.0
+                                   ? 0.0
+                                   : distribucionTransicion(motor));
+            }
+        }
         poblacion.push_back(nuevo);
     }
     return poblacion;
