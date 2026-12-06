@@ -1,10 +1,10 @@
 Max_tiempo=40
 Num_trabajadores=10
-Num_tareas=20
+Num_tareas=200
 Max_transicion=1.0
 Ruta_guardar=resultados.csv
-Lista_algoritmos=Tabu,GA,Bus_local,ACO    #Greedy,Bus_local,SA,Tabu,GA,ACO
-Greedy=1,2
+Lista_algoritmos=Greedy,Tabu,GA,Bus_local,ACO    #Greedy,Bus_local,SA,Tabu,GA,ACO
+Greedy=1,2 # Orden: 1= natural, 2= de menor a mayor; Criterio: 1= desempate menor numero de tareas, 2= desempate menor incremento de tiempo
 Bus_local=1,2
 SA=1,1,3.2
 Tabu = 500, 15, 40, 100 # iteraciones, tendencia tabu, numero de vecinos, maximo sin mejora
