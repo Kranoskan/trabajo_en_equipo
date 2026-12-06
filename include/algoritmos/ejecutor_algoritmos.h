@@ -16,9 +16,9 @@
 
 class ejecutor_algoritmos {
 public:
-    ejecutor_algoritmos(const std::vector<trabajador>& individuos,
+    ejecutor_algoritmos(const std::vector<trabajador>& trabajadores,
                         const configuracion& parametros)
-        : individuos(individuos), parametros(parametros) {}
+        : trabajadores(trabajadores), parametros(parametros) {}
 
     std::vector<resultado_ejecucion> ejecutar() const {
         std::vector<resultado_ejecucion> resultados;
@@ -69,7 +69,7 @@ private:
                        std::vector<resultado_ejecucion>& resultados) const {
         const std::chrono::steady_clock::time_point inicio =
             std::chrono::steady_clock::now();
-        T metodo(individuos, parametrosMetodo);
+        T metodo(trabajadores, parametrosMetodo);
         metodo.run();
         solucion matrizResultado = metodo.getResultado();
         const std::chrono::steady_clock::time_point fin =
@@ -80,7 +80,7 @@ private:
         resultados.push_back(resultado);
     }
 
-    const std::vector<trabajador>& individuos;
+    const std::vector<trabajador>& trabajadores;
     const configuracion& parametros;
 };
 

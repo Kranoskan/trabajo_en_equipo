@@ -9,13 +9,13 @@
 
 class busqueda_local {
 public:
-    busqueda_local(const std::vector<trabajador>& individuos,
+    busqueda_local(const std::vector<trabajador>& trabajadores,
                    const std::vector<double>& parametros);
     void run();
     solucion getResultado() const;
 
 private:
-    std::vector<trabajador> individuos;
+    std::vector<trabajador> trabajadores;
     std::vector<double> parametros;
     evaluacion evaluador;
 };

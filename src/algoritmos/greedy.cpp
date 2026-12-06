@@ -1,8 +1,8 @@
 #include "algoritmos/greedy.h"
 
-greedy::greedy(const std::vector<trabajador>& individuos,
+greedy::greedy(const std::vector<trabajador>& trabajadores,
                const std::vector<double>& parametros)
-    : individuos(individuos), parametros(parametros) {}
+    : trabajadores(trabajadores), parametros(parametros), evaluador(this->trabajadores) {}
 
 void greedy::run() {}
 

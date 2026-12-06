@@ -16,7 +16,7 @@ enum class tipo_algoritmo {
 
 struct configuracion {
     int maxTiempo;
-    int numIndividuos;
+    int numTrabajadores;
     int numTareas;
     double maxTransicion;
     std::string rutaGuardar;

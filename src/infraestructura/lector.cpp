@@ -132,7 +132,7 @@ configuracion lector::leerParametros(const std::string& ruta) const {
             listaAlgoritmosLeida = true;
             continue;
         }
-        if (clave != "Max_tiempo" && clave != "Num_individuos" &&
+        if (clave != "Max_tiempo" && clave != "Num_trabajadores" &&
             clave != "Num_tareas" && clave != "Max_transicion" &&
             clave != "Lista_algoritmos" &&
             nombresHeuristicos.find(clave) == nombresHeuristicos.end()) {
@@ -211,17 +211,17 @@ configuracion lector::leerParametros(const std::string& ruta) const {
 
     const std::map<std::string, double>::const_iterator maxTiempo =
         parametros.find("Max_tiempo");
-    const std::map<std::string, double>::const_iterator numIndividuos =
-        parametros.find("Num_individuos");
+    const std::map<std::string, double>::const_iterator numTrabajadores =
+        parametros.find("Num_trabajadores");
     const std::map<std::string, double>::const_iterator numTareas =
         parametros.find("Num_tareas");
     const std::map<std::string, double>::const_iterator maxTransicion =
         parametros.find("Max_transicion");
     if (maxTiempo == parametros.end() ||
-        numIndividuos == parametros.end() || numTareas == parametros.end() ||
+        numTrabajadores == parametros.end() || numTareas == parametros.end() ||
         maxTransicion == parametros.end()) {
         throw std::runtime_error(
-            "Faltan Max_tiempo, Num_individuos, Num_tareas o Max_transicion en " +
+            "Faltan Max_tiempo, Num_trabajadores, Num_tareas o Max_transicion en " +
             ruta);
     }
     if (nuevosParametrosHeuristicos.size() != nombresHeuristicos.size()) {
@@ -235,13 +235,13 @@ configuracion lector::leerParametros(const std::string& ruta) const {
         throw std::runtime_error("Falta Ruta_guardar en " + ruta);
     }
     const double maximoEntero = std::numeric_limits<int>::max();
-    if (maxTiempo->second <= 0 || numIndividuos->second <= 0 ||
+    if (maxTiempo->second <= 0 || numTrabajadores->second <= 0 ||
         numTareas->second <= 0 || maxTransicion->second < 0 ||
         maxTiempo->second > maximoEntero ||
-        numIndividuos->second > maximoEntero ||
+        numTrabajadores->second > maximoEntero ||
         numTareas->second > maximoEntero ||
         std::floor(maxTiempo->second) != maxTiempo->second ||
-        std::floor(numIndividuos->second) != numIndividuos->second ||
+        std::floor(numTrabajadores->second) != numTrabajadores->second ||
         std::floor(numTareas->second) != numTareas->second) {
         throw std::runtime_error(
             "Los parametros enteros deben ser positivos y Max_transicion "
@@ -250,7 +250,7 @@ configuracion lector::leerParametros(const std::string& ruta) const {
 
     configuracion resultado;
     resultado.maxTiempo = static_cast<int>(maxTiempo->second);
-    resultado.numIndividuos = static_cast<int>(numIndividuos->second);
+    resultado.numTrabajadores = static_cast<int>(numTrabajadores->second);
     resultado.numTareas = static_cast<int>(numTareas->second);
     resultado.maxTransicion = maxTransicion->second;
     resultado.rutaGuardar = rutaGuardar;

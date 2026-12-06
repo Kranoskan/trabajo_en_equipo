@@ -4,15 +4,15 @@
 #include <stdexcept>
 
 generador_datos_aleatorios::generador_datos_aleatorios(int maxTiempo,
-                                                       int numIndividuos,
+                                                       int numTrabajadores,
                                                        int numTareas,
                                                        double maxTransicion)
     : Max_tiempo(maxTiempo),
-      Num_individuos(numIndividuos),
+      Num_trabajadores(numTrabajadores),
       Num_tareas(numTareas),
       Max_transicion(maxTransicion),
       motor(std::random_device()()) {
-    if (Max_tiempo <= 0 || Num_individuos <= 0 || Num_tareas <= 0 ||
+    if (Max_tiempo <= 0 || Num_trabajadores <= 0 || Num_tareas <= 0 ||
         !std::isfinite(Max_transicion) || Max_transicion < 0) {
         throw std::invalid_argument(
             "Parametros invalidos: los enteros deben ser positivos y "
@@ -26,7 +26,7 @@ std::list<trabajador> generador_datos_aleatorios::getPoblacion() {
     std::uniform_real_distribution<double> distribucionTransicion(
         0.0, Max_transicion);
 
-    for (int indice = 0; indice < Num_individuos; ++indice) {
+    for (int indice = 0; indice < Num_trabajadores; ++indice) {
         trabajador nuevo;
         nuevo.ID = indice + 1;
         nuevo.tiempo_tarea.reserve(Num_tareas);

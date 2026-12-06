@@ -63,9 +63,9 @@ double calcularTiempoTrabajador(const trabajador& tr,
 // que menor makespan produce, priorizando trabajadores sin tareas si quedan
 // suficientes tareas para cubrirlos.
 void decodificarYEvaluar(Cromosoma& crom,
-                         const std::vector<trabajador>& individuos,
+                         const std::vector<trabajador>& trabajadores,
                          int numTareas) {
-    const int numTrabajadores = static_cast<int>(individuos.size());
+    const int numTrabajadores = static_cast<int>(trabajadores.size());
     crom.decodificada.assign(static_cast<std::size_t>(numTrabajadores),
                              std::vector<int>());
     std::vector<double> cargas(static_cast<std::size_t>(numTrabajadores), 0.0);
@@ -98,9 +98,9 @@ void decodificarYEvaluar(Cromosoma& crom,
             double nuevaCarga = cargas[w];
             if (prevTarea != -1) {
                 nuevaCarga +=
-                    obtenerTransicion(individuos[w], prevTarea, tarea, numTareas);
+                    obtenerTransicion(trabajadores[w], prevTarea, tarea, numTareas);
             }
-            nuevaCarga += static_cast<double>(individuos[w].tiempo_tarea[tarea]);
+            nuevaCarga += static_cast<double>(trabajadores[w].tiempo_tarea[tarea]);
 
             double makespanCandidato = nuevaCarga;
             for (int otros = 0; otros < numTrabajadores; ++otros) {
@@ -197,20 +197,20 @@ int seleccionTorneo(const std::vector<Cromosoma>& poblacion, int tamTorneo,
 }  // namespace
 
 algoritmo_genetico::algoritmo_genetico(
-    const std::vector<trabajador>& individuos,
+    const std::vector<trabajador>& trabajadores,
     const std::vector<double>& parametros)
-    : individuos(individuos), parametros(parametros) {}
+    : trabajadores(trabajadores), parametros(parametros) {}
 
 void algoritmo_genetico::run() {
-    if (individuos.empty()) {
+    if (trabajadores.empty()) {
         mejorSolucion = solucion();
         return;
     }
 
     const int numTareas =
-        static_cast<int>(individuos.front().tiempo_tarea.size());
+        static_cast<int>(trabajadores.front().tiempo_tarea.size());
     if (numTareas <= 0) {
-        mejorSolucion = solucion(individuos.size());
+        mejorSolucion = solucion(trabajadores.size());
         return;
     }
 
@@ -264,7 +264,7 @@ void algoritmo_genetico::run() {
         poblacion[i].permutacion = basePerm;
         std::shuffle(poblacion[i].permutacion.begin(),
                      poblacion[i].permutacion.end(), rng);
-        decodificarYEvaluar(poblacion[i], individuos, numTareas);
+        decodificarYEvaluar(poblacion[i], trabajadores, numTareas);
     }
 
     auto ordenarPorFitness = [](const Cromosoma& a, const Cromosoma& b) {
@@ -299,7 +299,7 @@ void algoritmo_genetico::run() {
                 mutarSwap(hijo.permutacion, rng);
             }
 
-            decodificarYEvaluar(hijo, individuos, numTareas);
+            decodificarYEvaluar(hijo, trabajadores, numTareas);
             nuevaPoblacion.push_back(std::move(hijo));
         }
 

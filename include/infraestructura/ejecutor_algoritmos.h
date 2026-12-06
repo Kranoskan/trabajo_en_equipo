@@ -9,12 +9,12 @@
 class ejecutor_algoritmos {
 public:
     explicit ejecutor_algoritmos(
-        const std::vector<trabajador>& individuos);
+        const std::vector<trabajador>& trabajadores);
 
     void ejecutar(const configuracion& parametros) const;
 
 private:
-    std::vector<trabajador> individuos;
+    std::vector<trabajador> trabajadores;
 };
 
 #endif
