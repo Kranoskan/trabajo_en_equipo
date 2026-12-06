@@ -11,7 +11,9 @@ enum class tipo_algoritmo {
     recocido_simulado,
     busqueda_tabu,
     algoritmo_genetico,
-    colonia_hormigas
+    colonia_hormigas,
+    minecraft,
+    aleatorio
 };
 
 struct configuracion {

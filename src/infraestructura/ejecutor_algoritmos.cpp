@@ -7,6 +7,8 @@
 #include "algoritmos/greedy.h"
 #include "algoritmos/recocido_simulado.h"
 #include "algoritmos/evaluacion.h"
+#include "algoritmos/minecraft.h"
+#include "algoritmos/aleatorio.h"
 
 namespace {
 template <typename Algoritmo>
@@ -58,6 +60,14 @@ std::vector<resultado_ejecucion> ejecutor_algoritmos::ejecutar() const {
         case tipo_algoritmo::colonia_hormigas:
             resultados.push_back(lanzar<colonia_hormigas>(
                 "ACO", trabajadores, config.parametrosHeuristicos.at("ACO")));
+            break;
+        case tipo_algoritmo::minecraft:
+            resultados.push_back(lanzar<minecraft>(
+                "MC", trabajadores, config.parametrosHeuristicos.at("MC")));
+            break;
+        case tipo_algoritmo::aleatorio:
+            resultados.push_back(lanzar<aleatorio>(
+                "Aleatorio", trabajadores, std::vector<double>()));
             break;
         }
     }

@@ -3,7 +3,7 @@
         {
             "type": "cppbuild",
             "label": "C/C++: g++.exe build project",
-            "command": "C:\\MinGW\\bin\\g++.exe",
+            "command": "g++",
             "args": [
                 "-fdiagnostics-color=always",
                 "-g",
@@ -22,6 +22,8 @@
                 "${workspaceFolder}\\src\\algoritmos\\busqueda_tabu.cpp",
                 "${workspaceFolder}\\src\\algoritmos\\algoritmo_genetico.cpp",
                 "${workspaceFolder}\\src\\algoritmos\\colonia_hormigas.cpp",
+                "${workspaceFolder}\\src\\algoritmos\\minecraft.cpp",
+                "${workspaceFolder}\\src\\algoritmos\\aleatorio.cpp",
                 "-o",
                 "${workspaceFolder}\\programa.exe"
             ],

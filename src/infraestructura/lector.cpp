@@ -28,6 +28,12 @@ tipo_algoritmo convertirAlgoritmo(const std::string& nombre) {
     if (nombre == "ACO") {
         return tipo_algoritmo::colonia_hormigas;
     }
+    if (nombre == "MC") {
+        return tipo_algoritmo::minecraft;
+    }
+    if (nombre == "Aleatorio") {
+        return tipo_algoritmo::aleatorio;
+    }
     throw std::invalid_argument("Algoritmo desconocido: " + nombre);
 }
 }
@@ -42,14 +48,16 @@ configuracion lector::leerParametros(const std::string& ruta) const {
     std::string rutaGuardar;
     bool rutaGuardarLeida = false;
     const std::set<std::string> nombresHeuristicos = {
-        "Greedy", "Bus_local", "SA", "Tabu", "GA", "ACO"};
+        "Greedy", "Bus_local", "SA", "Tabu", "GA", "ACO", "MC"};
     const std::map<std::string, tipo_algoritmo> algoritmos = {
         {"Greedy", tipo_algoritmo::greedy},
         {"Bus_local", tipo_algoritmo::busqueda_local},
         {"SA", tipo_algoritmo::recocido_simulado},
         {"Tabu", tipo_algoritmo::busqueda_tabu},
         {"GA", tipo_algoritmo::algoritmo_genetico},
-        {"ACO", tipo_algoritmo::colonia_hormigas}};
+        {"ACO", tipo_algoritmo::colonia_hormigas},
+        {"MC", tipo_algoritmo::minecraft},
+        {"Aleatorio", tipo_algoritmo::aleatorio}};
     std::map<std::string, std::vector<double> > nuevosParametrosHeuristicos;
     std::vector<tipo_algoritmo> nuevosAlgoritmos;
     bool listaAlgoritmosLeida = false;
