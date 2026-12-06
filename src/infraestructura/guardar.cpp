@@ -90,8 +90,8 @@ void guardar(const std::vector<trabajador>& trabajadores,
     }
 
     archivo << std::setprecision(9);
-    escribirTiemposTrabajadores(archivo, trabajadores);
-    escribirTiemposTransicion(archivo, trabajadores);
+    //escribirTiemposTrabajadores(archivo, trabajadores);
+    //escribirTiemposTransicion(archivo, trabajadores);
 
     archivo << "metodo,tiempo,matriz_resultado\n";
     for (std::vector<resultado_ejecucion>::const_iterator resultado = resultados.begin();

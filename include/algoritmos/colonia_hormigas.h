@@ -18,6 +18,7 @@ private:
     std::vector<trabajador> trabajadores;
     std::vector<double> parametros;
     evaluacion evaluador;
+    solucion mejorSolucion;
 };
 
 #endif
