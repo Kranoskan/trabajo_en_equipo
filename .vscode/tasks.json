@@ -15,6 +15,7 @@
                 "${workspaceFolder}\\src\\infraestructura\\ejecutor_algoritmos.cpp",
                 "${workspaceFolder}\\src\\infraestructura\\guardar.cpp",
                 "${workspaceFolder}\\src\\datos\\generador_datos_aleatorios.cpp",
+                "${workspaceFolder}\\src\\algoritmos\\evaluacion.cpp",
                 "${workspaceFolder}\\src\\algoritmos\\greedy.cpp",
                 "${workspaceFolder}\\src\\algoritmos\\busqueda_local.cpp",
                 "${workspaceFolder}\\src\\algoritmos\\recocido_simulado.cpp",

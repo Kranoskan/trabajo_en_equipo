@@ -26,7 +26,7 @@ solucion construirSolucionInicial(const std::vector<trabajador>& trabajadores,
                                   std::mt19937& rng) {
     const int numTrabajadores = static_cast<int>(trabajadores.size());
     solucion sol(static_cast<std::size_t>(numTrabajadores));
-    std::vector<float> cargas(static_cast<std::size_t>(numTrabajadores), 0.0f);
+    std::vector<double> cargas(static_cast<std::size_t>(numTrabajadores), 0.0);
 
     std::vector<int> ordenTareas(static_cast<std::size_t>(numTareas));
     std::iota(ordenTareas.begin(), ordenTareas.end(), 0);
@@ -34,16 +34,32 @@ solucion construirSolucionInicial(const std::vector<trabajador>& trabajadores,
 
     for (std::size_t idx = 0; idx < ordenTareas.size(); ++idx) {
         const int tarea = ordenTareas[idx];
-        int mejorW = 0;
-        float mejorMakespan = std::numeric_limits<float>::infinity();
-        float mejorCargaW = std::numeric_limits<float>::infinity();
+        const int restantes = numTareas - static_cast<int>(idx);  // incluye la actual
+
+        // Trabajadores que todavía no tienen ninguna tarea
+        int vacios = 0;
+        for (int w = 0; w < numTrabajadores; ++w) {
+            if (sol[w].empty()) {
+                ++vacios;
+            }
+        }
+
+        int mejorW = -1;
+        double mejorMakespan = std::numeric_limits<double>::infinity();
+        double mejorCargaW = std::numeric_limits<double>::infinity();
 
         for (int w = 0; w < numTrabajadores; ++w) {
+            // Si quedan tantas tareas como trabajadores vacíos, esta tarea
+            // debe ir a un trabajador vacío
+            if (!sol[w].empty() && restantes <= vacios) {
+                continue;
+            }
+
             sol[w].push_back(tarea);
-            const float nuevaCarga = eval.getTiempoTrabajador(w, sol[w]);
+            const double nuevaCarga = eval.getTiempoTrabajador(w, sol[w]);
             sol[w].pop_back();
 
-            float makespanCand = nuevaCarga;
+            double makespanCand = nuevaCarga;
             for (int otro = 0; otro < numTrabajadores; ++otro) {
                 if (otro != w && cargas[otro] > makespanCand) {
                     makespanCand = cargas[otro];
@@ -83,8 +99,8 @@ void aplicarMovimiento(solucion& sol, const Movimiento& mov) {
     }
 }
 
-float calcularMakespanConCargas(const std::vector<float>& cargas) {
-    float maxVal = 0.0f;
+double calcularMakespanConCargas(const std::vector<double>& cargas) {
+    double maxVal = 0.0;
     for (std::size_t i = 0; i < cargas.size(); ++i) {
         if (cargas[i] > maxVal) {
             maxVal = cargas[i];
@@ -102,6 +118,8 @@ busqueda_tabu::busqueda_tabu(const std::vector<trabajador>& trabajadores,
       evaluador(this->trabajadores) {}
 
 void busqueda_tabu::run() {
+    const double EPS = 1e-9;
+
     if (trabajadores.empty()) {
         mejorSolucion = solucion();
         return;
@@ -136,14 +154,14 @@ void busqueda_tabu::run() {
 
     solucion actual =
         construirSolucionInicial(trabajadores, evaluador, numTareas, rng);
-    std::vector<float> cargasActuales(static_cast<std::size_t>(numTrabajadores),
-                                      0.0f);
+    std::vector<double> cargasActuales(static_cast<std::size_t>(numTrabajadores),
+                                       0.0);
     for (int w = 0; w < numTrabajadores; ++w) {
         cargasActuales[w] = evaluador.getTiempoTrabajador(w, actual[w]);
     }
 
     mejorSolucion = actual;
-    float mejorMakespan = calcularMakespanConCargas(cargasActuales);
+    double mejorMakespan = calcularMakespanConCargas(cargasActuales);
 
     // Matriz tabu[tarea][trabajador]: iteracion hasta la cual esta prohibido
     // asignar 'tarea' a 'trabajador'
@@ -159,10 +177,10 @@ void busqueda_tabu::run() {
     for (int iter = 1; iter <= maxIteraciones; ++iter) {
         bool hayCandidato = false;
         Movimiento mejorMov{0, 0, 0, 0, 0, -1, -1};
-        float mejorMakespanVecino = std::numeric_limits<float>::infinity();
-        float mejorCargaAfectada = std::numeric_limits<float>::infinity();
+        double mejorMakespanVecino = std::numeric_limits<double>::infinity();
+        double mejorCargaAfectada = std::numeric_limits<double>::infinity();
 
-        // Identificar trabajador mas cargado para sesgar la busqueda hacia el
+        // Trabajador mas cargado, para sesgar la busqueda hacia el
         int wCritico = 0;
         for (int w = 1; w < numTrabajadores; ++w) {
             if (cargasActuales[w] > cargasActuales[wCritico]) {
@@ -171,10 +189,10 @@ void busqueda_tabu::run() {
         }
 
         for (int v = 0; v < tamVecindario; ++v) {
-            Movimiento mov;
+            Movimiento mov{0, 0, 0, 0, 0, -1, -1};
             mov.tipo = distTipo(rng);
 
-            // 50% de las veces partimos del trabajador critico para reducir el makespan
+            // 50% de las veces partimos del trabajador critico
             mov.w1 = (v % 2 == 0 && !actual[wCritico].empty()) ? wCritico
                                                                : distTrab(rng);
             if (actual[mov.w1].empty()) {
@@ -189,12 +207,16 @@ void busqueda_tabu::run() {
 
             if (mov.tipo == 0) {
                 // Insercion
-                const std::size_t maxPos2 = (mov.w1 == mov.w2)
-                                                ? actual[mov.w2].size() - 1
-                                                : actual[mov.w2].size();
                 if (mov.w1 == mov.w2 && actual[mov.w1].size() <= 1) {
                     continue;
                 }
+                // No vaciar al trabajador origen
+                if (mov.w1 != mov.w2 && actual[mov.w1].size() == 1) {
+                    continue;
+                }
+                const std::size_t maxPos2 = (mov.w1 == mov.w2)
+                                                ? actual[mov.w2].size() - 1
+                                                : actual[mov.w2].size();
                 std::uniform_int_distribution<std::size_t> distPos2(0, maxPos2);
                 mov.pos2 = distPos2(rng);
                 if (mov.w1 == mov.w2 && mov.pos1 == mov.pos2) {
@@ -202,7 +224,7 @@ void busqueda_tabu::run() {
                 }
                 mov.tarea2 = -1;
             } else {
-                // Swap
+                // Swap (nunca deja a nadie vacio)
                 if (actual[mov.w2].empty()) {
                     continue;
                 }
@@ -218,18 +240,18 @@ void busqueda_tabu::run() {
                 mov.tarea2 = actual[mov.w2][mov.pos2];
             }
 
-            // Evaluacion incremental del candidato
+            // Evaluacion del candidato (solo se recalculan los trabajadores afectados)
             solucion candidato = actual;
             aplicarMovimiento(candidato, mov);
 
-            const float nuevaCarga1 =
+            const double nuevaCarga1 =
                 evaluador.getTiempoTrabajador(mov.w1, candidato[mov.w1]);
-            const float nuevaCarga2 =
+            const double nuevaCarga2 =
                 (mov.w1 == mov.w2)
                     ? nuevaCarga1
                     : evaluador.getTiempoTrabajador(mov.w2, candidato[mov.w2]);
 
-            float makespanCand = std::max(nuevaCarga1, nuevaCarga2);
+            double makespanCand = std::max(nuevaCarga1, nuevaCarga2);
             for (int w = 0; w < numTrabajadores; ++w) {
                 if (w != mov.w1 && w != mov.w2 &&
                     cargasActuales[w] > makespanCand) {
@@ -237,20 +259,24 @@ void busqueda_tabu::run() {
                 }
             }
 
-            // Comprobar estado tabu y criterio de aspiracion
-            bool esTabu = (listaTabu[mov.tarea1][mov.w2] > iter);
-            if (mov.tipo == 1 && mov.tarea2 >= 0) {
-                esTabu = esTabu || (listaTabu[mov.tarea2][mov.w1] > iter);
+            // Estado tabu: solo si la tarea cambia de trabajador
+            bool esTabu = false;
+            if (mov.w1 != mov.w2) {
+                esTabu = (listaTabu[mov.tarea1][mov.w2] > iter);
+                if (mov.tipo == 1 && mov.tarea2 >= 0) {
+                    esTabu = esTabu || (listaTabu[mov.tarea2][mov.w1] > iter);
+                }
             }
 
-            const bool cumpleAspiracion = (makespanCand < mejorMakespan);
+            // Criterio de aspiracion
+            const bool cumpleAspiracion = (makespanCand < mejorMakespan - EPS);
             if (esTabu && !cumpleAspiracion) {
                 continue;
             }
 
-            const float sumaAfectada = nuevaCarga1 + nuevaCarga2;
-            if (!hayCandidato || makespanCand < mejorMakespanVecino ||
-                (makespanCand == mejorMakespanVecino &&
+            const double sumaAfectada = nuevaCarga1 + nuevaCarga2;
+            if (!hayCandidato || makespanCand < mejorMakespanVecino - EPS ||
+                (std::fabs(makespanCand - mejorMakespanVecino) <= EPS &&
                  sumaAfectada < mejorCargaAfectada)) {
                 hayCandidato = true;
                 mejorMov = mov;
@@ -266,15 +292,15 @@ void busqueda_tabu::run() {
             if (mejorMov.w1 != mejorMov.w2) {
                 cargasActuales[mejorMov.w2] = evaluador.getTiempoTrabajador(
                     mejorMov.w2, actual[mejorMov.w2]);
+
+                // Prohibir el retorno de la(s) tarea(s) a su trabajador origen
+                listaTabu[mejorMov.tarea1][mejorMov.w1] = iter + tenenciaTabu;
+                if (mejorMov.tipo == 1 && mejorMov.tarea2 >= 0) {
+                    listaTabu[mejorMov.tarea2][mejorMov.w2] = iter + tenenciaTabu;
+                }
             }
 
-            // Registrar en lista tabu el retorno de la(s) tarea(s) a su trabajador origen
-            listaTabu[mejorMov.tarea1][mejorMov.w1] = iter + tenenciaTabu;
-            if (mejorMov.tipo == 1 && mejorMov.tarea2 >= 0) {
-                listaTabu[mejorMov.tarea2][mejorMov.w2] = iter + tenenciaTabu;
-            }
-
-            if (mejorMakespanVecino < mejorMakespan) {
+            if (mejorMakespanVecino < mejorMakespan - EPS) {
                 mejorMakespan = mejorMakespanVecino;
                 mejorSolucion = actual;
                 iterSinMejora = 0;
@@ -290,7 +316,8 @@ void busqueda_tabu::run() {
             for (int p = 0; p < 2; ++p) {
                 const int wOrigen = distTrab(rng);
                 const int wDestino = distTrab(rng);
-                if (!actual[wOrigen].empty()) {
+                // Mantener la factibilidad: no vaciar a nadie
+                if (wOrigen != wDestino && actual[wOrigen].size() > 1) {
                     std::uniform_int_distribution<std::size_t> dPos(
                         0, actual[wOrigen].size() - 1);
                     const std::size_t idx = dPos(rng);
@@ -304,9 +331,9 @@ void busqueda_tabu::run() {
                 cargasActuales[w] =
                     evaluador.getTiempoTrabajador(w, actual[w]);
             }
-            const float makespanPerturbado =
+            const double makespanPerturbado =
                 calcularMakespanConCargas(cargasActuales);
-            if (makespanPerturbado < mejorMakespan &&
+            if (makespanPerturbado < mejorMakespan - EPS &&
                 evaluador.factible(actual)) {
                 mejorMakespan = makespanPerturbado;
                 mejorSolucion = actual;

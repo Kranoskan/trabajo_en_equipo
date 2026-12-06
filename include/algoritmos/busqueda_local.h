@@ -2,8 +2,8 @@
 #define BUSQUEDA_LOCAL_H
 
 #include "algoritmos/evaluacion.h"
-#include "modelo/trabajador.h"
 #include "modelo/solucion.h"
+#include "modelo/trabajador.h"
 
 #include <vector>
 
@@ -18,6 +18,7 @@ private:
     std::vector<trabajador> trabajadores;
     std::vector<double> parametros;
     evaluacion evaluador;
+    solucion mejorSolucion;
 };
 
 #endif

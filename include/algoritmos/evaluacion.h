@@ -13,9 +13,8 @@ public:
 
     void setTrabajadores(const std::vector<trabajador>& trabajadores);
     bool factible(const solucion& resultado) const;
-    float getTiempo(const solucion& resultado) const;
-    float getTiempoTrabajador(int idTrabajador,
-                              const std::vector<int>& tareas) const;
+    double getTiempoTrabajador(int idTrabajador, const std::vector<int>& tareas) const;
+    double getTiempo(const solucion& resultado) const;
 
 private:
     std::vector<trabajador> trabajadores;

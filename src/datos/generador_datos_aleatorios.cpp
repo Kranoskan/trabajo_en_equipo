@@ -38,9 +38,13 @@ std::list<trabajador> generador_datos_aleatorios::getPoblacion() {
             fila.reserve(Num_tareas);
             for (int siguienteTarea = 0; siguienteTarea < Num_tareas;
                  ++siguienteTarea) {
-                fila.push_back(Max_transicion == 0.0
-                                   ? 0.0
-                                   : distribucionTransicion(motor));
+                if (Max_transicion == 0.0) {
+                    fila.push_back(0.0);
+                } else {
+                    const double tiempo =
+                        distribucionTransicion(motor);
+                    fila.push_back(std::round(tiempo * 10.0) / 10.0);
+                }
             }
         }
         poblacion.push_back(nuevo);

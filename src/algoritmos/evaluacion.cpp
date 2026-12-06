@@ -4,12 +4,21 @@
 #include <algorithm>
 #include <cstddef>
 #include <vector>
+#include <limits>
 
 evaluacion::evaluacion(const std::vector<trabajador>& trabajadores)
     : trabajadores(trabajadores),
       numTareas(trabajadores.empty()
                     ? 0
                     : static_cast<int>(trabajadores.front().tiempo_tarea.size())) {}
+
+void evaluacion::setTrabajadores(
+    const std::vector<trabajador>& trabajadores) {
+    this->trabajadores = trabajadores;
+    numTareas = trabajadores.empty()
+                    ? 0
+                    : static_cast<int>(trabajadores.front().tiempo_tarea.size());
+}
 
 bool evaluacion::factible(const solucion& resultado) const {
     // Comprobar que existen trabajadores y tareas
@@ -78,16 +87,16 @@ double evaluacion::obtenerTransicion(const trabajador& tr,
         return tr.tiempo_transicion[i][j];
     }
 
-    return 0.0;
+    return std::numeric_limits<double>::infinity();
 }
 
-float evaluacion::getTiempoTrabajador(
+double evaluacion::getTiempoTrabajador(
     int idTrabajador,
     const std::vector<int>& tareas) const {
 
     if (idTrabajador < 0 ||
         static_cast<std::size_t>(idTrabajador) >= trabajadores.size()) {
-        return 0.0f;
+        return std::numeric_limits<double>::infinity();
     }
 
     const trabajador& tr =
@@ -97,41 +106,35 @@ float evaluacion::getTiempoTrabajador(
     int tareaPrevia = -1;
 
     for (int tarea : tareas) {
-
-        // No calcular tiempos para tareas inválidas
         if (tarea < 0 ||
             static_cast<std::size_t>(tarea) >= tr.tiempo_tarea.size()) {
-            return 0.0f;
+            return std::numeric_limits<double>::infinity();
         }
 
-        // Añadir el tiempo de transición entre tareas consecutivas
         if (tareaPrevia != -1) {
             tiempoTotal += obtenerTransicion(tr, tareaPrevia, tarea);
         }
 
-        // Añadir el tiempo de ejecución de la tarea
         tiempoTotal += tr.tiempo_tarea[static_cast<std::size_t>(tarea)];
-
         tareaPrevia = tarea;
     }
 
-    return static_cast<float>(tiempoTotal);
+    return tiempoTotal;   // sin static_cast<float>
 }
 
-float evaluacion::getTiempo(const solucion& resultado) const {
+
+double evaluacion::getTiempo(const solucion& resultado) const {
     if (trabajadores.empty() ||
         resultado.size() != trabajadores.size()) {
-        return 0.0f;
+        return std::numeric_limits<double>::infinity();
     }
 
-    float makespan = 0.0f;
-
+    double tiempo_max = 0.0;
     for (std::size_t w = 0; w < resultado.size(); ++w) {
-        const float tiempoW =
-            getTiempoTrabajador(static_cast<int>(w), resultado[w]);
-
-        makespan = std::max(makespan, tiempoW);
+        double tiempo_trabajador = getTiempoTrabajador(static_cast<int>(w), resultado[w]);
+        if (tiempo_trabajador > tiempo_max) {
+            tiempo_max = tiempo_trabajador;
+        }
     }
-
-    return makespan;
+    return tiempo_max;
 }

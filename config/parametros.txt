@@ -1,9 +1,9 @@
-Max_tiempo=100
+Max_tiempo=40
 Num_trabajadores=10
-Num_tareas=5
-Max_transicion=2.5
+Num_tareas=20
+Max_transicion=1.0
 Ruta_guardar=resultados.csv
-Lista_algoritmos=Bus_local,GA    #Greedy,Bus_local,SA,Tabu,GA,ACO
+Lista_algoritmos=Tabu,GA,Bus_local    #Greedy,Bus_local,SA,Tabu,GA,ACO
 Greedy=1,2
 Bus_local=1,2
 SA=1,1,3.2
