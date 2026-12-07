@@ -28,6 +28,12 @@ tipo_algoritmo convertirAlgoritmo(const std::string& nombre) {
     if (nombre == "ACO") {
         return tipo_algoritmo::colonia_hormigas;
     }
+    if (nombre == "MC") {
+        return tipo_algoritmo::minecraft;
+    }
+    if (nombre == "Aleatorio") {
+        return tipo_algoritmo::aleatorio;
+    }
     throw std::invalid_argument("Algoritmo desconocido: " + nombre);
 }
 }
@@ -42,14 +48,16 @@ configuracion lector::leerParametros(const std::string& ruta) const {
     std::string rutaGuardar;
     bool rutaGuardarLeida = false;
     const std::set<std::string> nombresHeuristicos = {
-        "Greedy", "Bus_local", "SA", "Tabu", "GA", "ACO"};
+        "Greedy", "Bus_local", "SA", "Tabu", "GA", "ACO", "MC"};
     const std::map<std::string, tipo_algoritmo> algoritmos = {
         {"Greedy", tipo_algoritmo::greedy},
         {"Bus_local", tipo_algoritmo::busqueda_local},
         {"SA", tipo_algoritmo::recocido_simulado},
         {"Tabu", tipo_algoritmo::busqueda_tabu},
         {"GA", tipo_algoritmo::algoritmo_genetico},
-        {"ACO", tipo_algoritmo::colonia_hormigas}};
+        {"ACO", tipo_algoritmo::colonia_hormigas},
+        {"MC", tipo_algoritmo::minecraft},
+        {"Aleatorio", tipo_algoritmo::aleatorio}};
     std::map<std::string, std::vector<double> > nuevosParametrosHeuristicos;
     std::vector<tipo_algoritmo> nuevosAlgoritmos;
     bool listaAlgoritmosLeida = false;
@@ -132,7 +140,7 @@ configuracion lector::leerParametros(const std::string& ruta) const {
             listaAlgoritmosLeida = true;
             continue;
         }
-        if (clave != "Max_tiempo" && clave != "Num_individuos" &&
+        if (clave != "Max_tiempo" && clave != "Num_trabajadores" &&
             clave != "Num_tareas" && clave != "Max_transicion" &&
             clave != "Lista_algoritmos" &&
             nombresHeuristicos.find(clave) == nombresHeuristicos.end()) {
@@ -211,17 +219,17 @@ configuracion lector::leerParametros(const std::string& ruta) const {
 
     const std::map<std::string, double>::const_iterator maxTiempo =
         parametros.find("Max_tiempo");
-    const std::map<std::string, double>::const_iterator numIndividuos =
-        parametros.find("Num_individuos");
+    const std::map<std::string, double>::const_iterator numTrabajadores =
+        parametros.find("Num_trabajadores");
     const std::map<std::string, double>::const_iterator numTareas =
         parametros.find("Num_tareas");
     const std::map<std::string, double>::const_iterator maxTransicion =
         parametros.find("Max_transicion");
     if (maxTiempo == parametros.end() ||
-        numIndividuos == parametros.end() || numTareas == parametros.end() ||
+        numTrabajadores == parametros.end() || numTareas == parametros.end() ||
         maxTransicion == parametros.end()) {
         throw std::runtime_error(
-            "Faltan Max_tiempo, Num_individuos, Num_tareas o Max_transicion en " +
+            "Faltan Max_tiempo, Num_trabajadores, Num_tareas o Max_transicion en " +
             ruta);
     }
     if (nuevosParametrosHeuristicos.size() != nombresHeuristicos.size()) {
@@ -235,13 +243,13 @@ configuracion lector::leerParametros(const std::string& ruta) const {
         throw std::runtime_error("Falta Ruta_guardar en " + ruta);
     }
     const double maximoEntero = std::numeric_limits<int>::max();
-    if (maxTiempo->second <= 0 || numIndividuos->second <= 0 ||
+    if (maxTiempo->second <= 0 || numTrabajadores->second <= 0 ||
         numTareas->second <= 0 || maxTransicion->second < 0 ||
         maxTiempo->second > maximoEntero ||
-        numIndividuos->second > maximoEntero ||
+        numTrabajadores->second > maximoEntero ||
         numTareas->second > maximoEntero ||
         std::floor(maxTiempo->second) != maxTiempo->second ||
-        std::floor(numIndividuos->second) != numIndividuos->second ||
+        std::floor(numTrabajadores->second) != numTrabajadores->second ||
         std::floor(numTareas->second) != numTareas->second) {
         throw std::runtime_error(
             "Los parametros enteros deben ser positivos y Max_transicion "
@@ -250,7 +258,7 @@ configuracion lector::leerParametros(const std::string& ruta) const {
 
     configuracion resultado;
     resultado.maxTiempo = static_cast<int>(maxTiempo->second);
-    resultado.numIndividuos = static_cast<int>(numIndividuos->second);
+    resultado.numTrabajadores = static_cast<int>(numTrabajadores->second);
     resultado.numTareas = static_cast<int>(numTareas->second);
     resultado.maxTransicion = maxTransicion->second;
     resultado.rutaGuardar = rutaGuardar;

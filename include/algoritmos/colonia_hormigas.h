@@ -9,15 +9,16 @@
 
 class colonia_hormigas {
 public:
-    colonia_hormigas(const std::vector<trabajador>& individuos,
+    colonia_hormigas(const std::vector<trabajador>& trabajadores,
                      const std::vector<double>& parametros);
     void run();
     solucion getResultado() const;
 
 private:
-    std::vector<trabajador> individuos;
+    std::vector<trabajador> trabajadores;
     std::vector<double> parametros;
     evaluacion evaluador;
+    solucion mejorSolucion;
 };
 
 #endif

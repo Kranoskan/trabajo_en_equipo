@@ -11,12 +11,14 @@ enum class tipo_algoritmo {
     recocido_simulado,
     busqueda_tabu,
     algoritmo_genetico,
-    colonia_hormigas
+    colonia_hormigas,
+    minecraft,
+    aleatorio
 };
 
 struct configuracion {
     int maxTiempo;
-    int numIndividuos;
+    int numTrabajadores;
     int numTareas;
     double maxTransicion;
     std::string rutaGuardar;
